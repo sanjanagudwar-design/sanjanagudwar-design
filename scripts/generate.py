@@ -160,13 +160,11 @@ def build_decorative_grid(seed_text: str) -> list[list[dict]]:
         days = []
         for d in range(7):
             roll = rng.random()
-            if roll < 0.14:
-                level = 0
-            elif roll < 0.36:
+            if roll < 0.24:
                 level = 1
-            elif roll < 0.62:
+            elif roll < 0.52:
                 level = 2
-            elif roll < 0.86:
+            elif roll < 0.80:
                 level = 3
             else:
                 level = 4
