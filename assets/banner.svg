@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="928" height="164" viewBox="0 0 928 164" fill="none">
+  <defs>
+    <linearGradient id="accentLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#39d353"/>
+      <stop offset="50%" stop-color="#58a6ff"/>
+      <stop offset="100%" stop-color="#39d353" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .card { fill: #0d1117; stroke: #30363d; stroke-width: 1.5; }
+    .titlebar { fill: #161b22; }
+    .divider { stroke: #21262d; stroke-width: 1; }
+    .win-title { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #8b949e; }
+    .badge { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #39d353; }
+    .hero { font: 700 24px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #f0f6fc; }
+    .sub { font: 500 13.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #58a6ff; }
+    .prompt-sym { font: 700 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #39d353; }
+    .prompt-txt { font: 500 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #8b949e; }
+    .cursor { fill: #39d353; animation: blink 1.1s steps(1) infinite; }
+    .dot-pulse { animation: pulseDot 2.2s ease-in-out infinite; }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+  </style>
+  <rect class="card" x="1" y="1" width="926" height="162" rx="12"/>
+  <path class="titlebar" d="M 1 13 A 12 12 0 0 1 13 1 L 915 1 A 12 12 0 0 1 927 13 L 927 38 L 1 38 Z"/>
+  <line class="divider" x1="1" y1="38" x2="927" y2="38"/>
+  <circle cx="24" cy="20" r="6" fill="#ff5f56"/>
+  <circle cx="44" cy="20" r="6" fill="#ffbd2e"/>
+  <circle cx="64" cy="20" r="6" fill="#27c93f"/>
+  <text class="win-title" x="86" y="24">sanjanagudwar-design@github: ~</text>
+  <circle class="dot-pulse" cx="806" cy="20" r="4" fill="#39d353"/>
+  <text class="badge" x="818" y="24">OPEN TO BUILD</text>
+  <text class="hero" x="32" y="78">Hi, I&#x27;m Sanjana Gudwar</text>
+  <rect class="cursor" x="361.2" y="59" width="10" height="22" rx="1"/>
+  <rect x="32" y="90" width="280" height="2" rx="1" fill="url(#accentLine)"/>
+  <text class="sub" x="32" y="114">B.Tech Computer Engineering  •  Full-Stack Developer  •  AI/ML &amp; Prompt Engineering</text>
+  <text class="prompt-sym" x="32" y="142">~$</text>
+  <text class="prompt-txt" x="56" y="142">building scalable fintech, voice-first AI &amp; agritech products</text>
+</svg>
