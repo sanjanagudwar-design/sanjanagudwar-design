@@ -4,11 +4,20 @@
   "mode": "decorative",
   "tagline": "BUILD • LEARN • SHIP • REPEAT",
   "whoami": {
-    "Role": "Computer Engineering Student",
-    "Focus": "Full-Stack • AI/ML • Prompt Engineering",
-    "Languages": "Java • Python • TypeScript",
-    "Building": "Evenly (Splitwise) — Fintech Expense Splitter",
-    "Exploring": "React • Spring Boot • Tailwind CSS • AI/ML",
+    "Role": "B.Tech Computer Engineering Student",
+    "Focus": "Full-Stack • AI/ML • AgriTech • FinTech",
+    "Languages": "Java • Python • TypeScript • JavaScript",
+    "Building": "MANDI_MITRA • Santra_scan • SpeakSmart • Dukkan-Brain",
+    "Featured": "Evenly (Splitwise) • Developer Portfolio",
+    "Exploring": "React • Flask • Spring Boot • Prompt Engineering",
     "Location": "Yavatmal, Maharashtra, India"
-  }
+  },
+  "repositories": [
+    { "name": "portfolio", "language": "TypeScript" },
+    { "name": "MANDI_MITRA", "language": "JavaScript" },
+    { "name": "Santra_scan", "language": "JavaScript" },
+    { "name": "SpeakSmart", "language": "JavaScript" },
+    { "name": "Dukkan-Brain", "language": "JavaScript" },
+    { "name": "Splitwise", "language": "TypeScript" }
+  ]
 }
