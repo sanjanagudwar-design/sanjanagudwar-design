@@ -311,8 +311,48 @@ def render_whoami_svg(config: dict) -> str:
 """
 
 
-def render_readme(config: dict) -> str:
+def fetch_public_repos(username: str) -> list[dict] | None:
+    """Fetch non-profile public repositories for the user from GitHub REST API."""
+    url = f"https://api.github.com/users/{username}/repos?sort=updated&per_page=12"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "github-profile-readme-generator",
+            "Accept": "application/vnd.github+json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            items = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return None
+
+    repos = []
+    for item in items:
+        name = item.get("name", "")
+        if not name or name.lower() == username.lower() or item.get("fork"):
+            continue
+        repos.append({"name": name, "language": item.get("language") or ""})
+    return repos or None
+
+
+def render_readme(config: dict, repos: list[dict] | None = None) -> str:
     username = config.get("username", "your-username")
+    repo_list = repos if repos is not None else config.get("repositories", [])
+    repo_section = ""
+    if repo_list:
+        links = " &nbsp;·&nbsp; ".join(
+            f'[**`{r["name"]}`**](https://github.com/{username}/{r["name"]})'
+            + (f' <sub>({r["language"]})</sub>' if r.get("language") else "")
+            for r in repo_list
+        )
+        repo_section = f"""
+<br/><br/>
+
+### `{username}@github ~ $ ls ./repositories`
+
+{links}
+"""
     return f"""<div align="center">
 
 ### `{username}@github ~ $ ./contributions.sh`
@@ -323,7 +363,7 @@ def render_readme(config: dict) -> str:
 
 ### `{username}@github ~ $ whoami`
 
-<img src="./assets/whoami.svg" alt="Whoami Terminal Card" />
+<img src="./assets/whoami.svg" alt="Whoami Terminal Card" />{repo_section}
 
 </div>
 """
@@ -347,11 +387,15 @@ def main() -> None:
     if weeks is None:
         weeks = build_decorative_grid(username)
 
+    repos = None
+    if username != "your-username":
+        repos = fetch_public_repos(username)
+
     (ASSETS_DIR / "contributions.svg").write_text(
         render_contributions_svg(config, weeks), encoding="utf-8"
     )
     (ASSETS_DIR / "whoami.svg").write_text(render_whoami_svg(config), encoding="utf-8")
-    README_PATH.write_text(render_readme(config), encoding="utf-8")
+    README_PATH.write_text(render_readme(config, repos), encoding="utf-8")
     print("Generated assets/contributions.svg, assets/whoami.svg, and README.md")
 
 
