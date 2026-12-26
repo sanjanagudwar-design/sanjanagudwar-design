@@ -1,23 +1,75 @@
 {
   "username": "sanjanagudwar-design",
   "name": "Sanjana Gudwar",
+  "email": "sanjanagudwar@gmail.com",
+  "portfolio_url": "https://sanjanagudwar-portfolio.netlify.app",
+  "headline": "B.Tech Computer Engineering  •  Full-Stack Developer  •  AI/ML & Prompt Engineering",
+  "status_line": "building scalable fintech, voice-first AI & agritech products",
   "mode": "decorative",
   "tagline": "BUILD • LEARN • SHIP • REPEAT",
   "whoami": {
     "Role": "B.Tech Computer Engineering Student",
-    "Focus": "Full-Stack • AI/ML • AgriTech • FinTech",
+    "Focus": "Full-Stack • AI/ML • Prompt Engineering",
     "Languages": "Java • Python • TypeScript • JavaScript",
-    "Building": "MANDI_MITRA • Santra_scan • SpeakSmart • Dukkan-Brain",
-    "Featured": "Evenly (Splitwise) • Developer Portfolio",
-    "Exploring": "React • Flask • Spring Boot • Prompt Engineering",
+    "Building": "Evenly (Splitwise) • SpeakSmart",
+    "Shipped": "Dukkan-Brain • SantraScan • Mandi Mitra",
+    "Research": "5 Zenodo White Papers • Developer Portfolio",
     "Location": "Yavatmal, Maharashtra, India"
   },
-  "repositories": [
-    { "name": "portfolio", "language": "TypeScript" },
-    { "name": "MANDI_MITRA", "language": "JavaScript" },
-    { "name": "Santra_scan", "language": "JavaScript" },
-    { "name": "SpeakSmart", "language": "JavaScript" },
-    { "name": "Dukkan-Brain", "language": "JavaScript" },
-    { "name": "Splitwise", "language": "TypeScript" }
+  "stack": {
+    "Languages": ["Java", "Python", "TypeScript", "JavaScript", "SQL"],
+    "Frontend": ["React", "Tailwind CSS", "Leaflet.js", "Chart.js", "PWA"],
+    "Backend & Cloud": ["Spring Boot", "Flask", "Netlify Functions", "REST APIs"],
+    "AI & Tooling": ["Gemini API", "Prompt Engineering", "Git", "Vitest"]
+  },
+  "projects": [
+    {
+      "name": "Evenly (Splitwise)",
+      "repo": "Splitwise",
+      "status": "Building",
+      "stack": "TypeScript • React • Spring Boot • Tailwind",
+      "summary": "Fintech expense splitter with integer-paise precision, UPI QR settle-up & EN/MR/HI localization",
+      "live": "https://sanjanagudwar-design.github.io/Splitwise/"
+    },
+    {
+      "name": "SpeakSmart",
+      "repo": "SpeakSmart",
+      "status": "Building",
+      "stack": "JavaScript • Gemini API • Netlify Functions • PWA",
+      "summary": "Voice-first English AI coach with live mock interviews, Sound Lab & 5-skill readiness studio",
+      "live": "https://speaksmart-coach.netlify.app/"
+    },
+    {
+      "name": "Dukkan-Brain",
+      "repo": "Dukkan-Brain",
+      "status": "Shipped",
+      "stack": "JavaScript • AI Voice • GST Billing",
+      "summary": "Small-business OS for inventory, GST billing, orders, udhaari & AI voice assistant",
+      "live": "https://sanjanagudwar-design.github.io/Dukkan-Brain/"
+    },
+    {
+      "name": "SantraScan",
+      "repo": "Santra_scan",
+      "status": "Shipped",
+      "stack": "JavaScript • Offline PWA • QR Passports",
+      "summary": "Multilingual AgriTech app for orange sapling quality screening, weather alerts & PDF reports",
+      "live": ""
+    },
+    {
+      "name": "Mandi Mitra",
+      "repo": "MANDI_MITRA",
+      "status": "Shipped",
+      "stack": "Python • Flask • Leaflet.js • Chart.js",
+      "summary": "Smart Mandi price advisor with multi-mandi profit ranking, geospatial maps & live AGMARKNET data",
+      "live": ""
+    },
+    {
+      "name": "Developer Portfolio",
+      "repo": "portfolio",
+      "status": "Live",
+      "stack": "TypeScript • React • Portfolio",
+      "summary": "Personal developer portfolio showcasing Full-Stack & AI projects, 5 Zenodo white papers & certifications",
+      "live": "https://sanjanagudwar-portfolio.netlify.app"
+    }
   ]
 }
