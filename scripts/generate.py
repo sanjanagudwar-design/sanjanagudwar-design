@@ -120,7 +120,6 @@ def parse_public_contributions_html(markup: str) -> list[list[dict]] | None:
     by_date = {date_str: int(level_str) for date_str, level_str in matches}
     sorted_dates = sorted(by_date.keys())
     end_date = dt.date.fromisoformat(sorted_dates[-1])
-    # Align grid start to Sunday of the week 51 weeks before end_date's week
     end_sunday = end_date - dt.timedelta(days=(end_date.weekday() + 1) % 7)
     start_sunday = end_sunday - dt.timedelta(weeks=51)
 
@@ -171,6 +170,66 @@ def build_decorative_grid(seed_text: str) -> list[list[dict]]:
             days.append({"level": level, "count": level * 2, "date": f"Week {w + 1}, Day {d + 1}"})
         weeks.append(days)
     return weeks
+
+
+def render_banner_svg(config: dict) -> str:
+    """Render an animated dark-terminal hero banner matching the 928px grid width."""
+    username = html.escape(config.get("username", "user"))
+    name = html.escape(config.get("name", "Developer"))
+    headline = html.escape(config.get("headline", "Full-Stack Developer • AI/ML"))
+    status_line = html.escape(config.get("status_line", "building software that matters"))
+
+    width = 928
+    height = 164
+    greeting = f"Hi, I'm {name}"
+    cursor_x = 32 + len(greeting) * 14.6 + 8
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none">
+  <defs>
+    <linearGradient id="accentLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#39d353"/>
+      <stop offset="50%" stop-color="#58a6ff"/>
+      <stop offset="100%" stop-color="#39d353" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .card {{ fill: #0d1117; stroke: #30363d; stroke-width: 1.5; }}
+    .titlebar {{ fill: #161b22; }}
+    .divider {{ stroke: #21262d; stroke-width: 1; }}
+    .win-title {{ font: 500 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #8b949e; }}
+    .badge {{ font: 600 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #39d353; }}
+    .hero {{ font: 700 24px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #f0f6fc; }}
+    .sub {{ font: 500 13.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #58a6ff; }}
+    .prompt-sym {{ font: 700 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #39d353; }}
+    .prompt-txt {{ font: 500 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #8b949e; }}
+    .cursor {{ fill: #39d353; animation: blink 1.1s steps(1) infinite; }}
+    .dot-pulse {{ animation: pulseDot 2.2s ease-in-out infinite; }}
+    @keyframes blink {{
+      0%, 49% {{ opacity: 1; }}
+      50%, 100% {{ opacity: 0; }}
+    }}
+    @keyframes pulseDot {{
+      0%, 100% {{ opacity: 0.45; }}
+      50% {{ opacity: 1; }}
+    }}
+  </style>
+  <rect class="card" x="1" y="1" width="{width - 2}" height="{height - 2}" rx="12"/>
+  <path class="titlebar" d="M 1 13 A 12 12 0 0 1 13 1 L {width - 13} 1 A 12 12 0 0 1 {width - 1} 13 L {width - 1} 38 L 1 38 Z"/>
+  <line class="divider" x1="1" y1="38" x2="{width - 1}" y2="38"/>
+  <circle cx="24" cy="20" r="6" fill="#ff5f56"/>
+  <circle cx="44" cy="20" r="6" fill="#ffbd2e"/>
+  <circle cx="64" cy="20" r="6" fill="#27c93f"/>
+  <text class="win-title" x="86" y="24">{username}@github: ~</text>
+  <circle class="dot-pulse" cx="{width - 122}" cy="20" r="4" fill="#39d353"/>
+  <text class="badge" x="{width - 110}" y="24">OPEN TO BUILD</text>
+  <text class="hero" x="32" y="78">{html.escape(greeting)}</text>
+  <rect class="cursor" x="{cursor_x:.1f}" y="59" width="10" height="22" rx="1"/>
+  <rect x="32" y="90" width="280" height="2" rx="1" fill="url(#accentLine)"/>
+  <text class="sub" x="32" y="114">{headline}</text>
+  <text class="prompt-sym" x="32" y="142">~$</text>
+  <text class="prompt-txt" x="56" y="142">{status_line}</text>
+</svg>
+"""
 
 
 def render_contributions_svg(config: dict, weeks: list[list[dict]]) -> str:
@@ -311,49 +370,131 @@ def render_whoami_svg(config: dict) -> str:
 """
 
 
-def fetch_public_repos(username: str) -> list[dict] | None:
-    """Fetch non-profile public repositories for the user from GitHub REST API."""
-    url = f"https://api.github.com/users/{username}/repos?sort=updated&per_page=12"
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "github-profile-readme-generator",
-            "Accept": "application/vnd.github+json",
-        },
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            items = json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
-        return None
+def render_stack_svg(config: dict) -> str:
+    """Render a categorized dark-terminal tech stack card matching the 928px grid width."""
+    username = html.escape(config.get("username", "user"))
+    stack: dict[str, list[str]] = config.get("stack", {})
+    if not stack:
+        stack = {
+            "Languages": ["Java", "Python", "TypeScript", "JavaScript"],
+            "Frameworks": ["React", "Spring Boot", "Flask", "Tailwind CSS"],
+        }
 
-    repos = []
-    for item in items:
-        name = item.get("name", "")
-        if not name or name.lower() == username.lower() or item.get("fork"):
-            continue
-        repos.append({"name": name, "language": item.get("language") or ""})
-    return repos or None
+    width = 928
+    pad_x = 28
+    label_x = pad_x
+    pills_start_x = 196
+    row_h = 44
+    start_y = 60
+    height = start_y + len(stack) * row_h + 18
 
+    accent_palettes = [
+        ("#0e4429", "#39d353", "#238636"),  # green
+        ("#12263f", "#79c0ff", "#1f6feb"),  # blue
+        ("#2a1e3d", "#d2a8ff", "#8957e5"),  # purple
+        ("#2e2014", "#ffa657", "#d29922"),  # amber
+    ]
 
-def render_readme(config: dict, repos: list[dict] | None = None) -> str:
-    username = config.get("username", "your-username")
-    repo_list = repos if repos is not None else config.get("repositories", [])
-    repo_section = ""
-    if repo_list:
-        links = " &nbsp;·&nbsp; ".join(
-            f'[**`{r["name"]}`**](https://github.com/{username}/{r["name"]})'
-            + (f' <sub>({r["language"]})</sub>' if r.get("language") else "")
-            for r in repo_list
+    rows_svg = []
+    for idx, (category, items) in enumerate(stack.items()):
+        cy = start_y + idx * row_h
+        bg_c, fg_c, stroke_c = accent_palettes[idx % len(accent_palettes)]
+        rows_svg.append(
+            f'<text class="cat" x="{label_x}" y="{cy + 18}">{html.escape(category)}</text>'
         )
-        repo_section = f"""
-<br/><br/>
+        px = pills_start_x
+        for item in items:
+            label = str(item)
+            pill_w = int(len(label) * 7.6 + 24)
+            rows_svg.append(
+                f'<rect x="{px}" y="{cy}" width="{pill_w}" height="26" rx="6" '
+                f'fill="{bg_c}" stroke="{stroke_c}" stroke-width="1"/>'
+                f'<text class="pill" x="{px + pill_w / 2:.1f}" y="{cy + 17}" '
+                f'text-anchor="middle" fill="{fg_c}">{html.escape(label)}</text>'
+            )
+            px += pill_w + 10
 
-### `{username}@github ~ $ ls ./repositories`
-
-{links}
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none">
+  <style>
+    .bg {{ fill: #0d1117; stroke: #21262d; stroke-width: 1.5; }}
+    .title {{ font: 600 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #8b949e; letter-spacing: 1px; }}
+    .handle {{ font: 500 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #39d353; }}
+    .cat {{ font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #8b949e; }}
+    .pill {{ font: 600 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }}
+  </style>
+  <rect class="bg" x="1" y="1" width="{width - 2}" height="{height - 2}" rx="12"/>
+  <text class="title" x="{pad_x}" y="29">TECH STACK &amp; TOOLING</text>
+  <text class="handle" x="{width - pad_x}" y="29" text-anchor="end">{username}@stack</text>
+  <line x1="{pad_x}" y1="42" x2="{width - pad_x}" y2="42" stroke="#21262d" stroke-width="1"/>
+  {"".join(rows_svg)}
+</svg>
 """
+
+
+def render_projects_table(config: dict) -> str:
+    username = config.get("username", "your-username")
+    projects = config.get("projects", [])
+    if not projects:
+        return ""
+
+    status_badge = {
+        "Building": "`Building`",
+        "Shipped": "`Shipped`",
+        "Live": "`Live`",
+    }
+
+    lines = [
+        "| Project | Status | Stack | Highlights | Links |",
+        "| :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for proj in projects:
+        name = proj.get("name", "")
+        repo = proj.get("repo", "")
+        status = status_badge.get(proj.get("status", ""), f'`{proj.get("status", "")}`')
+        stack = proj.get("stack", "")
+        summary = proj.get("summary", "")
+        live = proj.get("live", "").strip()
+
+        repo_url = f"https://github.com/{username}/{repo}"
+        links = [f"[Repo]({repo_url})"]
+        if live:
+            links.insert(0, f"[Live]({live})")
+        links_str = " · ".join(links)
+
+        lines.append(f"| **{name}** | {status} | `{stack}` | {summary} | {links_str} |")
+    return "\n".join(lines)
+
+
+def render_readme(config: dict) -> str:
+    username = config.get("username", "your-username")
+    email = config.get("email", "").strip()
+    portfolio_url = config.get("portfolio_url", "").strip()
+
+    projects_table = render_projects_table(config)
+    projects_block = ""
+    if projects_table:
+        projects_block = f"""
+</div>
+
+<h3 align="center"><code>{username}@github ~ $ ls -la ./projects</code></h3>
+
+{projects_table}
+
+<div align="center">
+"""
+
+    connect_links = [f"[**`GitHub`**](https://github.com/{username})"]
+    if portfolio_url:
+        connect_links.insert(0, f"[**`Portfolio & White Papers`**]({portfolio_url})")
+    if email:
+        connect_links.append(f"[**`{email}`**](mailto:{email})")
+    connect_str = " &nbsp;·&nbsp; ".join(connect_links)
+
     return f"""<div align="center">
+
+<img src="./assets/banner.svg" alt="{username} Terminal Banner" />
+
+<br/><br/>
 
 ### `{username}@github ~ $ ./contributions.sh`
 
@@ -363,7 +504,19 @@ def render_readme(config: dict, repos: list[dict] | None = None) -> str:
 
 ### `{username}@github ~ $ whoami`
 
-<img src="./assets/whoami.svg" alt="Whoami Terminal Card" />{repo_section}
+<img src="./assets/whoami.svg" alt="Whoami Terminal Card" />
+
+<br/><br/>
+
+### `{username}@github ~ $ ./stack.sh`
+
+<img src="./assets/stack.svg" alt="Tech Stack and Tooling" />
+{projects_block}
+<br/>
+
+### `{username}@github ~ $ ./connect.sh`
+
+{connect_str}
 
 </div>
 """
@@ -387,16 +540,14 @@ def main() -> None:
     if weeks is None:
         weeks = build_decorative_grid(username)
 
-    repos = None
-    if username != "your-username":
-        repos = fetch_public_repos(username)
-
+    (ASSETS_DIR / "banner.svg").write_text(render_banner_svg(config), encoding="utf-8")
     (ASSETS_DIR / "contributions.svg").write_text(
         render_contributions_svg(config, weeks), encoding="utf-8"
     )
     (ASSETS_DIR / "whoami.svg").write_text(render_whoami_svg(config), encoding="utf-8")
-    README_PATH.write_text(render_readme(config, repos), encoding="utf-8")
-    print("Generated assets/contributions.svg, assets/whoami.svg, and README.md")
+    (ASSETS_DIR / "stack.svg").write_text(render_stack_svg(config), encoding="utf-8")
+    README_PATH.write_text(render_readme(config), encoding="utf-8")
+    print("Generated banner.svg, contributions.svg, whoami.svg, stack.svg, and README.md")
 
 
 if __name__ == "__main__":
